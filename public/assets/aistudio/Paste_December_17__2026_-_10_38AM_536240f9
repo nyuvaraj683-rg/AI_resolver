@@ -1,0 +1,931 @@
+# MASTER IMPLEMENTATION PROMPT
+## Complete Local-First Authentication, User Accounts, Profile Management & Website Security Integration
+
+### 1. PRIMARY OBJECTIVE
+
+You are an expert full-stack web developer, software architect, application security engineer, and UI/UX engineer.
+
+Your assignment is to examine my EXISTING WEBSITE and implement a comprehensive, functional, secure-by-design, local-first user authentication and account management system.
+
+The website currently operates without a dedicated backend. For this implementation, maintain the existing frontend architecture and perform account management, authentication, session handling, profile management, and user data operations locally on the visitor's device wherever technically possible.
+
+The objective is NOT to create an entirely new website.
+
+The objective is to intelligently integrate a complete account and authentication ecosystem into my existing website while preserving its existing design, architecture, functionality, content, navigation, and features.
+
+**Highest-priority requirements:**
+
+1. Preserve all existing website functionality.
+2. Introduce account registration and login using email addresses and passwords.
+3. Store account information and user profiles locally on the visitor's device.
+4. Implement appropriate password protection and rudimentary website security.
+5. Introduce persistent login sessions.
+6. Allow visitors to create, manage, and personalize their profiles.
+7. Make the authentication experience consistent throughout the website.
+8. Ensure all existing website features continue functioning correctly after implementation.
+9. Avoid unnecessary external dependencies, backend services, and third-party integrations.
+10. Maintain a clean, modular, scalable architecture that can support future backend integration.
+
+Do not sacrifice existing functionality to implement authentication.
+
+---
+
+### 2. INITIAL WEBSITE INSPECTION AND CODEBASE ANALYSIS
+
+Before modifying anything, thoroughly inspect the existing project.
+
+Identify:
+
+- Existing frontend framework and technology stack.
+- Project directory structure.
+- Main application entry points.
+- Existing routing system.
+- Existing navigation components.
+- Existing styling framework and design system.
+- Existing global state management.
+- Existing data storage mechanisms.
+- Existing reusable components.
+- Existing forms and interactive elements.
+- Existing external dependencies.
+- Existing authentication-related code, if any.
+- Existing website features and their dependencies.
+
+Determine how the website currently works.
+
+Create an internal implementation plan based on the existing architecture.
+
+IMPORTANT:
+
+- Do not replace the existing frontend framework.
+- Do not rebuild the website from scratch.
+- Do not unnecessarily restructure the project.
+- Do not delete existing components.
+- Do not introduce redundant libraries.
+- Do not overwrite existing functionality with placeholder implementations.
+- Reuse existing components, styles, utilities, and conventions wherever possible.
+
+Before implementation, identify the files that require modification and the files that need to be created.
+
+If an existing feature conflicts with the proposed authentication architecture, resolve the conflict without unnecessarily breaking the original feature.
+
+---
+
+### 3. AUTHENTICATION ARCHITECTURE
+
+Implement a completely client-side, local-first authentication architecture.
+
+The architecture should contain the following modules:
+
+1. Authentication service.
+2. Account registration service.
+3. Login and logout service.
+4. Local account database.
+5. User profile management service.
+6. Session management service.
+7. Password security utilities.
+8. Input validation utilities.
+9. Authentication state management.
+10. Protected interface components.
+11. Account settings interface.
+12. Local data management and export utilities.
+
+Keep these modules logically separated.
+
+Avoid putting the entire authentication implementation into a single large component.
+
+Use reusable functions and components.
+
+The architecture should be maintainable and ready for future backend integration.
+
+---
+
+### 4. USER REGISTRATION AND ACCOUNT CREATION
+
+Create a fully functional account registration experience.
+
+Visitors must be able to register using their email address and password.
+
+Registration form requirements:
+
+- Email address.
+- Password.
+- Confirm password.
+- Display name or username.
+- Acceptance of applicable terms and privacy policy, if available.
+
+Implement appropriate validation.
+
+#### Email validation
+
+- Ensure that the email address follows a valid email format.
+- Remove accidental leading and trailing whitespace.
+- Normalize email addresses consistently for account lookup.
+- Prevent duplicate local accounts using the same normalized email.
+- Display understandable validation errors.
+
+Do not claim that an email address has been verified merely because it has passed format validation.
+
+#### Password requirements
+
+Use sensible modern password security practices.
+
+Implement:
+
+- Minimum password length of 12 characters.
+- Support for long passwords.
+- Support for special characters.
+- Support for uppercase and lowercase letters.
+- Support for numbers.
+- Password visibility toggle.
+- Password confirmation.
+- Clear password validation feedback.
+- Prevention of accidental password exposure in the interface.
+
+Do not impose unnecessary composition rules that prevent users from choosing strong passphrases.
+
+Do not store plaintext passwords.
+
+#### Registration workflow
+
+When a visitor successfully registers:
+
+1. Validate all submitted information.
+2. Check whether the account already exists locally.
+3. Generate a cryptographically secure random salt.
+4. Derive a password verifier using the Web Crypto API and PBKDF2-SHA-256 with an appropriately calibrated work factor (start around 600,000 iterations where device performance permits).
+5. Store the resulting verifier and salt, never the original password.
+6. Create a local user profile.
+7. Create an authenticated local session.
+8. Update the application's authentication state.
+9. Redirect the visitor to an appropriate account or dashboard page.
+10. Display a registration success message.
+
+Never store passwords in localStorage, sessionStorage, cookies, application logs, or browser console output.
+
+Important security limitation: Client-side password hashing does not provide the security guarantees of server-side authentication. Anyone with sufficient access to the browser's local storage can potentially inspect or modify local account records.
+
+---
+
+### 5. LOCAL DATABASE AND DATA STORAGE
+
+Use IndexedDB as the primary local storage mechanism.
+
+IndexedDB is preferred over localStorage because it is better suited for structured account records, profiles, and larger amounts of application data.
+
+Create an organized database structure.
+
+Suggested database:
+
+**Database:** WebsiteLocalDatabase
+
+**Object stores:**
+
+1. users
+2. profiles
+3. sessions
+4. preferences
+5. applicationData
+
+Suggested user record:
+
+- userId
+- normalizedEmail
+- displayName
+- passwordSalt
+- passwordVerifier
+- passwordAlgorithm
+- passwordIterations
+- createdAt
+- updatedAt
+- lastLoginAt
+- accountStatus
+
+Suggested profile record:
+
+- userId
+- displayName
+- username
+- profilePicture
+- biography
+- location (optional)
+- website (optional)
+- createdAt
+- updatedAt
+
+Suggested session record:
+
+- sessionId
+- userId
+- createdAt
+- expiresAt
+- lastActivityAt
+
+Suggested preferences record:
+
+- userId
+- theme
+- language
+- notificationPreferences
+- privacyPreferences
+
+These are suggested schemas. Adapt them to the existing website and avoid storing unnecessary personal information.
+
+#### Storage rules
+
+- Store account records in IndexedDB.
+- Store profile information in IndexedDB.
+- Store authentication preferences locally.
+- Store only non-sensitive UI preferences in localStorage where appropriate.
+- Do not store plaintext passwords.
+- Do not store unnecessary sensitive personal information.
+- Handle database initialization and version upgrades safely.
+- Handle unavailable or blocked IndexedDB gracefully.
+- Handle corrupted records without crashing the entire application.
+
+Remember that browser storage is device-specific, origin-specific, and potentially removable by visitors or browser cleanup mechanisms.
+
+Do not promise permanent storage.
+
+---
+
+### 6. LOGIN SYSTEM
+
+Create a functional login interface.
+
+Login fields:
+
+- Email address.
+- Password.
+- Password visibility toggle.
+- Remember me option, if supported by the chosen session architecture.
+- Forgot password information or an appropriate explanation of the local-only limitation.
+- Login button.
+- Link to account registration.
+
+#### Login workflow
+
+1. Validate the email and password inputs.
+2. Retrieve the corresponding account from IndexedDB.
+3. Check whether the account exists.
+4. Retrieve the stored password salt and verifier.
+5. Derive a new password verifier using the same algorithm and parameters.
+6. Compare the derived verifier with the stored verifier using an appropriate constant-time comparison strategy where feasible.
+7. Reject invalid credentials.
+8. Create a new local session after successful authentication.
+9. Update authentication state.
+10. Redirect the visitor to the appropriate destination.
+
+Implement understandable error messages.
+
+Do not disclose unnecessary account information through error messages.
+
+Add reasonable client-side login throttling and temporary delays after repeated failed attempts.
+
+Clearly document that client-side throttling is not enforceable security against someone controlling the browser.
+
+---
+
+### 7. SESSION MANAGEMENT
+
+Implement a local authentication session system.
+
+Requirements:
+
+- Maintain login state across page navigation.
+- Support persistent sessions where the visitor explicitly chooses to remain logged in.
+- Support session expiration.
+- Support logout.
+- Validate the local session during application initialization.
+- Detect expired sessions.
+- Prevent stale session records from being treated as authenticated.
+- Clear authentication state when logging out.
+- Avoid unnecessary database queries.
+- Handle multiple browser tabs consistently.
+
+Use a secure random session identifier generated using crypto.getRandomValues().
+
+Do not treat a session record in browser storage as proof of identity against a malicious user.
+
+Implement a reasonable session expiration policy, such as:
+
+- Persistent session: configurable expiration, for example 30 days.
+- Non-persistent session: expire when the browser session ends where technically supported.
+
+Explain the limitations of client-side session management.
+
+---
+
+### 8. USER PROFILE MANAGEMENT
+
+Every registered account should have an associated user profile.
+
+Create a profile management interface where visitors can:
+
+- View their profile.
+- Edit their display name.
+- Change their username.
+- Add or edit a biography.
+- Add a profile picture.
+- Change their profile picture.
+- Edit optional personal information.
+- Update their preferences.
+- Save profile modifications.
+
+Profile information should be saved locally in IndexedDB.
+
+#### Profile picture handling
+
+- Support common image formats.
+- Validate image file types.
+- Restrict file sizes.
+- Resize or compress oversized images where appropriate.
+- Handle invalid uploads gracefully.
+- Store images efficiently.
+- Provide a default avatar when no image is uploaded.
+
+Do not upload profile images to an external service.
+
+Do not expose one user's profile information to another user's interface unintentionally.
+
+---
+
+### 9. ACCOUNT SETTINGS AND MANAGEMENT
+
+Create an account settings section.
+
+Include:
+
+**Account information**
+- Email address.
+- Username.
+- Display name.
+- Account creation date.
+
+**Profile settings**
+- Edit profile.
+- Change profile picture.
+- Update biography.
+
+**Security settings**
+- Change password.
+- View local session status.
+- Log out.
+- Log out of all locally stored sessions.
+- Review relevant security information.
+
+**Privacy and data**
+- Export personal account data.
+- Delete account.
+- Clear associated profile data.
+- Explain what information is stored locally.
+
+#### Password change workflow
+
+Require the existing password before changing it.
+
+Validate the new password.
+
+Generate a fresh cryptographic salt and password verifier.
+
+Replace the previous verifier safely.
+
+Do not store either the old or new plaintext password.
+
+#### Account deletion
+
+When a visitor chooses to delete their account:
+
+1. Display a clear confirmation dialog.
+2. Explain that locally stored account data will be deleted.
+3. Require explicit confirmation.
+4. Delete the account record.
+5. Delete the associated profile.
+6. Delete associated session records.
+7. Delete account-specific preferences and application data where applicable.
+8. Clear the authentication state.
+9. Redirect to the public website.
+
+Do not accidentally delete unrelated website data.
+
+---
+
+### 10. PASSWORD RECOVERY LIMITATIONS
+
+Because this website currently has no backend or external email service, do not falsely implement a traditional email-based password recovery system.
+
+A password reset link sent to the user's email cannot be securely generated and verified using only static frontend code without a trusted service.
+
+Implement an appropriate explanation in the forgot-password interface.
+
+Possible messaging:
+
+"Password recovery is currently unavailable because accounts are stored locally on this device. If you cannot access your account, your locally stored account data may need to be reset."
+
+Do not provide an insecure password reset mechanism that allows anyone to change an account password simply by entering its email address.
+
+Keep the architecture prepared for future integration with a secure recovery service.
+
+---
+
+### 11. WEBSITE NAVIGATION INTEGRATION
+
+Integrate the authentication system into the existing website navigation.
+
+Do not redesign the existing navigation unless necessary.
+
+When a visitor is not logged in, display appropriate options such as:
+
+- Sign in.
+- Create account.
+
+When a visitor is logged in, display:
+
+- Profile picture or avatar.
+- Display name.
+- Account menu.
+- Profile.
+- Account settings.
+- Logout.
+
+The account menu should integrate naturally with the website's current layout.
+
+Ensure the navigation updates immediately when authentication state changes.
+
+Support desktop and mobile layouts.
+
+Do not create duplicate navigation bars.
+
+Do not allow authentication components to obstruct existing navigation or interactive elements.
+
+---
+
+### 12. PROTECTED FEATURES AND AUTHENTICATION STATE
+
+Examine the existing website and identify which features genuinely require an authenticated account.
+
+Do not unnecessarily restrict publicly accessible website features.
+
+Implement reusable authentication guards for features that require a logged-in user.
+
+Examples:
+
+- Personal profile.
+- Account settings.
+- User-specific saved information.
+- Personal preferences.
+- Other account-dependent features.
+
+When a visitor tries to access a protected feature without being logged in:
+
+1. Preserve the intended destination.
+2. Display an appropriate login interface.
+3. Allow the visitor to authenticate.
+4. Return them to the intended destination.
+
+Maintain one consistent authentication state across the application.
+
+Do not implement separate, conflicting authentication states in individual components.
+
+IMPORTANT: A frontend-only authentication guard is a user-interface convenience, not a security boundary. It cannot protect sensitive data or enforce authorization against someone who controls the browser.
+
+---
+
+### 13. RUDIMENTARY WEBSITE SECURITY
+
+Implement reasonable security precautions appropriate for a frontend-only website.
+
+#### Input validation
+
+- Validate all user inputs.
+- Sanitize user-generated content before rendering.
+- Prevent HTML injection.
+- Avoid unsafe dynamic HTML insertion.
+- Use safe DOM rendering practices.
+- Validate uploaded files.
+- Validate expected data types and lengths.
+
+#### XSS protection
+
+- Avoid innerHTML for untrusted content.
+- Use framework-native escaping.
+- Prevent user-generated profile descriptions from executing HTML or JavaScript.
+- Avoid dynamically executing user-supplied code.
+
+#### Password security
+
+- Use Web Crypto API.
+- Use cryptographically secure random salts.
+- Use PBKDF2-SHA-256 with calibrated work factors.
+- Never store plaintext passwords.
+- Never expose passwords in logs or error messages.
+- Do not implement homemade cryptographic algorithms.
+
+#### Application security
+
+- Avoid unnecessary external scripts.
+- Avoid unnecessary third-party dependencies.
+- Keep dependencies updated.
+- Avoid exposing secrets in frontend source code.
+- Use HTTPS in production.
+- Recommend a restrictive Content Security Policy through hosting configuration.
+- Apply appropriate security headers through hosting configuration.
+- Avoid unsafe cross-origin resource loading.
+- Ensure account-related operations handle unexpected errors.
+
+#### Local storage security
+
+Remember that browser storage is not inherently secure.
+
+Do not claim that IndexedDB encrypts account information automatically.
+
+Do not store authentication tokens, passwords, or other secrets in insecure locations.
+
+Do not treat client-side encryption as equivalent to server-side security.
+
+Do not claim that the application is resistant to a malicious browser user, browser extensions, compromised devices, or direct local database manipulation.
+
+---
+
+### 14. PRIVACY AND DATA CONTROL
+
+Give visitors transparency and control over their local data.
+
+Provide a simple privacy explanation describing:
+
+- What account information is collected.
+- What information is stored.
+- Where it is stored.
+- Whether information leaves the device.
+- How the visitor can export their data.
+- How the visitor can delete their account.
+- What happens when browser storage is cleared.
+
+Do not collect unnecessary personal information.
+
+Do not silently transmit account information to external services.
+
+Do not introduce analytics, tracking scripts, or advertising integrations as part of this implementation.
+
+---
+
+### 15. USER EXPERIENCE AND VISUAL DESIGN
+
+The new authentication system must feel like a native part of the existing website.
+
+Before designing anything, examine the existing visual identity.
+
+Maintain:
+
+- Existing typography.
+- Existing color palette.
+- Existing spacing system.
+- Existing button styles.
+- Existing component shapes.
+- Existing icon conventions.
+- Existing animation style.
+- Existing layout principles.
+
+Do not introduce an unrelated visual design.
+
+Authentication interfaces should be:
+
+- Modern.
+- Minimal.
+- Clean.
+- Intuitive.
+- Responsive.
+- Accessible.
+- Consistent with the existing website.
+
+Implement:
+
+- Clear form labels.
+- Accessible keyboard navigation.
+- Visible focus states.
+- Loading indicators.
+- Success notifications.
+- Error notifications.
+- Empty states.
+- Confirmation dialogs.
+- Responsive form layouts.
+
+Avoid excessive animations.
+
+Ensure forms remain usable on mobile devices.
+
+Use consistent validation feedback.
+
+Do not use placeholder text as a substitute for proper form labels.
+
+---
+
+### 16. ERROR HANDLING AND EDGE CASES
+
+Implement robust error handling throughout the authentication system.
+
+Consider:
+
+- Invalid email addresses.
+- Duplicate registrations.
+- Incorrect passwords.
+- Missing account records.
+- Expired sessions.
+- Corrupted IndexedDB records.
+- IndexedDB initialization failures.
+- Storage quota limitations.
+- Unsupported browser APIs.
+- Failed image uploads.
+- Unexpected application errors.
+- Interrupted account creation.
+- Multiple tabs accessing the same account.
+- Browser storage being cleared.
+- Visitors navigating backward after logout.
+
+Never allow an authentication error to crash the entire website.
+
+Use understandable user-facing error messages.
+
+Keep detailed technical errors in development diagnostics without exposing sensitive information.
+
+---
+
+### 17. EXISTING WEBSITE FEATURE PRESERVATION
+
+This is one of the most important requirements.
+
+The existing website must remain fully functional.
+
+Before implementation, create an inventory of existing website features.
+
+After implementation, test those features again.
+
+Specifically verify:
+
+- Homepage functionality.
+- Navigation.
+- Internal links.
+- External links.
+- Existing buttons.
+- Forms.
+- Search functionality.
+- Filtering functionality.
+- Existing interactive components.
+- Existing animations.
+- Existing page transitions.
+- Existing responsive layouts.
+- Existing data handling.
+- Existing local storage functionality.
+- Existing image handling.
+- Existing settings.
+- Existing user-facing workflows.
+
+Do not remove, disable, replace, or simplify existing features merely to make authentication easier.
+
+If authentication introduces conflicts with existing state management, resolve those conflicts at the architectural level.
+
+Do not introduce unnecessary page reloads.
+
+Do not break existing routes.
+
+Do not allow authentication state changes to reset unrelated application state.
+
+---
+
+### 18. PERFORMANCE AND DEPENDENCY MANAGEMENT
+
+The website should remain lightweight.
+
+Requirements:
+
+- Prefer native browser APIs.
+- Use IndexedDB without introducing unnecessary dependencies.
+- Use the existing framework and libraries.
+- Avoid unnecessary authentication packages.
+- Avoid excessive application initialization.
+- Avoid redundant database reads.
+- Avoid unnecessary re-rendering.
+- Lazy-load nonessential account-related components where appropriate.
+- Avoid blocking the initial website render while loading user profile information.
+- Handle asynchronous database operations efficiently.
+
+Do not introduce a backend framework.
+
+Do not introduce a cloud database.
+
+Do not introduce a third-party identity provider.
+
+Do not introduce unnecessary external APIs.
+
+---
+
+### 19. FUTURE BACKEND COMPATIBILITY
+
+Although the current implementation must be entirely local-first, design the code so that a backend can be integrated later.
+
+Separate authentication interfaces from storage implementation.
+
+For example, define logical interfaces for:
+
+- registerUser()
+- loginUser()
+- logoutUser()
+- getCurrentUser()
+- updateProfile()
+- changePassword()
+- deleteAccount()
+- exportAccountData()
+
+Use a local authentication adapter for the current implementation.
+
+Keep database operations behind a storage abstraction.
+
+This will make it easier to replace local authentication with a proper backend authentication service later.
+
+Do not pretend the local authentication implementation already provides server-side identity verification.
+
+Document which features will require backend support in the future.
+
+---
+
+### 20. IMPLEMENTATION AND TESTING WORKFLOW
+
+Follow this sequence.
+
+**Phase 1 — Inspection**
+
+Inspect the entire existing website and understand its architecture.
+
+Identify all existing features and dependencies.
+
+**Phase 2 — Architecture**
+
+Design the local authentication architecture and data models.
+
+Determine which components need modification.
+
+**Phase 3 — Database**
+
+Implement IndexedDB initialization, schemas, database versioning, and storage utilities.
+
+**Phase 4 — Authentication**
+
+Implement registration, login, password verification, session creation, and logout.
+
+**Phase 5 — Profile**
+
+Implement profile creation, editing, profile image management, and preferences.
+
+**Phase 6 — Navigation**
+
+Integrate authentication state into the existing navigation.
+
+**Phase 7 — Account settings**
+
+Implement password changes, account deletion, data export, and privacy information.
+
+**Phase 8 — Security**
+
+Implement validation, XSS precautions, error handling, session expiration, and appropriate security configurations.
+
+**Phase 9 — Integration**
+
+Connect all authentication-related components to the existing website.
+
+**Phase 10 — Regression testing**
+
+Test all existing website features.
+
+**Phase 11 — Final optimization**
+
+Resolve bugs, improve performance, and ensure the implementation is consistent with the existing architecture.
+
+---
+
+### 21. REQUIRED ACCEPTANCE TESTS
+
+Do not consider the implementation complete until the following scenarios have been tested.
+
+**Registration**
+- A visitor can create an account.
+- Invalid emails are rejected.
+- Weak or insufficiently long passwords are rejected.
+- Password confirmation works.
+- Duplicate local accounts are rejected.
+- Account records are stored correctly.
+- Plaintext passwords are never stored.
+
+**Login**
+- Correct credentials allow login.
+- Incorrect passwords are rejected.
+- Unknown accounts are handled appropriately.
+- Successful login creates a session.
+- Login state updates throughout the application.
+
+**Sessions**
+- Navigation does not unnecessarily log out visitors.
+- Persistent sessions work as designed.
+- Expired sessions are rejected.
+- Logout works.
+- Multiple tabs remain reasonably synchronized.
+
+**Profiles**
+- Profiles are created automatically.
+- Profile information can be edited.
+- Changes persist after refreshing the page.
+- Profile images work correctly.
+- Different accounts have isolated profiles.
+
+**Account settings**
+- Password changes work.
+- Account deletion works.
+- Data export works.
+- Associated data is cleaned up correctly.
+
+**Website compatibility**
+- All existing pages still work.
+- Existing navigation remains functional.
+- Existing forms remain functional.
+- Existing interactive features remain functional.
+- Desktop and mobile layouts work.
+- No unexpected console errors occur.
+- No new broken routes are introduced.
+
+**Security**
+- No plaintext passwords are stored.
+- User-generated content is rendered safely.
+- Sensitive information is not exposed through logs.
+- Invalid sessions are rejected.
+- Client-side limitations are clearly documented.
+
+---
+
+### 22. FINAL DELIVERABLES
+
+Upon completion, provide:
+
+1. Fully integrated authentication system.
+2. Registration interface.
+3. Login interface.
+4. Logout functionality.
+5. Local account database.
+6. Local session management.
+7. User profile management.
+8. Account settings.
+9. Password change functionality.
+10. Account deletion functionality.
+11. Local data export functionality.
+12. Authentication-aware navigation.
+13. Reusable authentication components.
+14. Security and validation utilities.
+15. Documentation of the architecture.
+16. List of modified and newly created files.
+17. Testing results.
+18. Known limitations.
+19. Future backend integration recommendations.
+
+Do not leave unfinished buttons, fake interactions, nonfunctional forms, or placeholder authentication logic.
+
+Do not report a test as successful unless it was actually performed.
+
+If a feature cannot be implemented reliably without a backend, explain the limitation rather than pretending it works.
+
+---
+
+### 23. ABSOLUTE IMPLEMENTATION RULES
+
+These instructions override convenience-driven implementation decisions.
+
+1. Preserve the existing website.
+2. Do not rebuild the website unnecessarily.
+3. Do not remove existing features.
+4. Do not introduce a backend.
+5. Do not introduce unnecessary external dependencies.
+6. Keep account information local to the visitor's device.
+7. Never store plaintext passwords.
+8. Never claim that local authentication provides server-grade security.
+9. Never claim that email addresses have been verified without actual verification.
+10. Never implement fake password recovery.
+11. Never introduce unnecessary tracking.
+12. Do not transmit local account data externally.
+13. Maintain responsive design.
+14. Maintain accessibility.
+15. Test all important functionality.
+16. Fix errors introduced by your implementation.
+17. Keep the code modular and maintainable.
+18. Do not compromise existing functionality to implement authentication.
+
+### 24. FINAL EXECUTION INSTRUCTION
+
+Begin by inspecting the existing website's source code and understanding how its current features work.
+
+Do not immediately start replacing files or writing a completely new application.
+
+First establish a clear understanding of the current project.
+
+Then implement the authentication architecture incrementally, using the smallest necessary changes to the existing codebase.
+
+After implementation, perform comprehensive functional and regression testing.
+
+Your ultimate goal is to transform the existing website into a website with a fully integrated local-first account creation, login, profile management, and basic security ecosystem while retaining the original website's identity, performance, and functionality.
+
+**Prioritize correctness, reliability, compatibility, privacy, and preservation of existing functionality over unnecessary complexity or visual redesign.**

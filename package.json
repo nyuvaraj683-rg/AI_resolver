@@ -13,5 +13,8 @@
     "build": "npm run build --workspace=ai-career-guidance/frontend",
     "build:frontend": "npm run build --workspace=ai-career-guidance/frontend",
     "lint": "for f in ai-career-guidance/backend/*.js ai-career-guidance/backend/*/*.js; do node --check \"$f\" || exit 1; done"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
