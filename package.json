@@ -1,0 +1,17 @@
+{
+  "name": "ai-career-guidance",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "ai-career-guidance/backend",
+    "ai-career-guidance/frontend"
+  ],
+  "scripts": {
+    "dev": "npm run build:frontend && node ai-career-guidance/backend/server.js",
+    "start": "node ai-career-guidance/backend/server.js",
+    "build": "npm run build --workspace=ai-career-guidance/frontend",
+    "build:frontend": "npm run build --workspace=ai-career-guidance/frontend",
+    "lint": "for f in ai-career-guidance/backend/*.js ai-career-guidance/backend/*/*.js; do node --check \"$f\" || exit 1; done"
+  }
+}

@@ -21,7 +21,7 @@ router.post('/register', async (req, res) => {
       [name.trim(), email.toLowerCase(), hash]
     );
     await db.query('INSERT INTO student_profiles (user_id) VALUES (?)', [result.insertId]);
-    const token = jwt.sign({ id: result.insertId, name: name.trim(), role: 'student' }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    const token = jwt.sign({ id: result.insertId, name: name.trim(), role: 'student' }, process.env.JWT_SECRET || 'pathfinder-dev-jwt-secret', { expiresIn: '1d' });
     res.status(201).json({ token, user: { id: result.insertId, name: name.trim(), email: email.toLowerCase(), role: 'student' } });
   } catch (error) {
     console.error(error);
@@ -37,7 +37,7 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Incorrect email or password.' });
     }
     const user = rows[0];
-    const token = jwt.sign({ id: user.id, name: user.name, role: user.role }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    const token = jwt.sign({ id: user.id, name: user.name, role: user.role }, process.env.JWT_SECRET || 'pathfinder-dev-jwt-secret', { expiresIn: '1d' });
     res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (error) {
     console.error(error);
